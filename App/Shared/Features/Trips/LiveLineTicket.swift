@@ -148,7 +148,9 @@ struct LiveLineTicket: View {
 
     private func featuredClock(for presentation: ActiveTripCardPresentation) -> FeaturedCallClock? {
         guard density == .featured, let stop = presentation.guidanceStop else { return nil }
+        // Fixtures skip the network lookup, except store captures that ask for real station clocks.
         let allowsLookup = !LaunchFixtures.isActive
+            || ProcessInfo.processInfo.arguments.contains("-AllowStationTimeZoneLookup")
         return FeaturedCallClock(stop: stop, boarding: presentation.isBeforeBoarding, suppliedZone: timeZoneIdentifier(stop),
                                  located: locatedCallZone,
                                  cachedZone: allowsLookup ? StationTimeZoneResolver.cached(for: stop.station.id) : nil,

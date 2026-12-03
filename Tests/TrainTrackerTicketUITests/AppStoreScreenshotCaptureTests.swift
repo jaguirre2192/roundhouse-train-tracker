@@ -26,14 +26,8 @@ final class AppStoreScreenshotCaptureTests: XCTestCase {
         }
         capture(app, role: "map-home", settle: true)
 
-        if isPad {
-            launch(["-AppStorePreview", "-AppStorePreviewMap", "-AppStorePreviewTrack"], app: app)
-        } else {
-            let follow = app.buttons["followFirstRunTrain"]
-            scrollTo(follow, in: app)
-            XCTAssertTrue(follow.isHittable)
-            follow.tap()
-        }
+        // The journey frames show the train as a rider sees it after a check: Live, with estimates.
+        launch(["-AppStorePreview", "-AppStorePreviewMap", "-AppStorePreviewTrack", "-AppStorePreviewLive"], app: app)
         XCTAssertTrue(app.leadingTrain("us:amtraker:171:today").waitForExistence(timeout: 10))
         capture(app, role: "live-journey", settle: true)
 
@@ -95,7 +89,10 @@ final class AppStoreScreenshotCaptureTests: XCTestCase {
             "-calendarSuggestions.v1.introductionDismissed", "YES",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryL",
+            "-AllowStationTimeZoneLookup",
         ]
+        // The featured train runs on the East Coast; capture in its own clock so every frame agrees.
+        app.launchEnvironment["TZ"] = setting("ROUNDHOUSE_STORE_TIME_ZONE") ?? "America/New_York"
         app.launch()
         let forwardingNotice = app.alerts["Forwarded Tickets"]
         if forwardingNotice.exists { forwardingNotice.buttons["OK"].tap() }
