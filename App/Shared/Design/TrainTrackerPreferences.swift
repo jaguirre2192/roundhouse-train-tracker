@@ -1,3 +1,4 @@
+import CoreLocation
 import MapKit
 import SwiftUI
 
@@ -108,7 +109,7 @@ enum MapStylePreference: String, CaseIterable, Identifiable {
 
     var mapStyle: MapStyle {
         switch self {
-        case .muted: .standard(elevation: .flat, emphasis: .muted)
+        case .muted: .standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll)
         case .detailed: .standard(elevation: .flat, emphasis: .automatic)
         case .satellite: .hybrid(elevation: .flat)
         }
@@ -116,6 +117,33 @@ enum MapStylePreference: String, CaseIterable, Identifiable {
 
     /// Satellite imagery is dark and busy, so route lines take fixed ivory casings there.
     var usesImagery: Bool { self == .satellite }
+
+    /// Only the Quiet map takes the page wash; Detailed and Satellite stay as Apple draws them.
+    var washesMap: Bool { self == .muted }
+
+    /// How much of the page lies over the Quiet map's roads and land cover.
+    static let washOpacity = 0.34
+
+    /// The world in four bands, each narrower than half the globe so MapKit never has to guess
+    /// which way round a polygon goes.
+    static let worldWash: [MapWashBand] = stride(from: -180.0, to: 180.0, by: 90.0).map {
+        MapWashBand(west: $0, east: $0 + 90)
+    }
+}
+
+/// One band of the Quiet map's page wash, from 85° south to 85° north.
+struct MapWashBand: Hashable {
+    let west: Double
+    let east: Double
+
+    var coordinates: [CLLocationCoordinate2D] {
+        [
+            CLLocationCoordinate2D(latitude: 85, longitude: west),
+            CLLocationCoordinate2D(latitude: 85, longitude: east),
+            CLLocationCoordinate2D(latitude: -85, longitude: east),
+            CLLocationCoordinate2D(latitude: -85, longitude: west),
+        ]
+    }
 }
 
 /// Haptics that mark a live change or a selection, silenced when the rider turns them off.

@@ -24,6 +24,7 @@ import {
 } from "./public-site.js";
 import { handleRailRequest } from "./rail-routes.js";
 import { handleArrivalBoards } from "./arrival-board-routes.js";
+import { handleStaleReports } from "./stale-report-routes.js";
 import { handleShareRequest } from "./share-routes.js";
 import { handleJourneyRequest } from "./journey-routes.js";
 import { handleLiveActivityRequest } from "./live-activity-routes.js";
@@ -69,6 +70,9 @@ export default {
       const arrivalBoard = await handleArrivalBoards(request, env, watcher, path);
       if (arrivalBoard !== null) return arrivalBoard;
 
+      const staleReport = await handleStaleReports(request, env, watcher, path);
+      if (staleReport !== null) return staleReport;
+
       const shareResponse = await handleShareRequest(request, env, url, path);
       if (shareResponse !== null) return shareResponse;
 
@@ -112,6 +116,7 @@ export default {
     ctx.waitUntil(Promise.all([
       watcher.ensureScheduled(),
       watcher.pruneArrivalBoards(),
+      watcher.sendStaleReportDigest().catch((error: unknown) => console.error("stale_report_digest_failed", { error })),
       watcher.retireGmailData(),
       watcher.samplePlatformCorpus(),
     ]));

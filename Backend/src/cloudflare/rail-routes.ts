@@ -10,7 +10,7 @@ import {
 } from "./api-validation.js";
 import { boundedJSONBody, json } from "./http.js";
 import { mutationContext, mutationResponse, publicReadClientKey } from "./mutation-security.js";
-import { isRailProviderUnavailable, providerRetryAfter } from "../providers/rail-provider-error.js";
+import { isRailProviderNotFound, isRailProviderUnavailable, providerRetryAfter } from "../providers/rail-provider-error.js";
 
 const mutationBodyLimit = 16 * 1_024;
 
@@ -33,6 +33,7 @@ async function publicRead(work: () => Promise<unknown>): Promise<Response> {
         "retry-after": String(providerRetryAfter(error)), "cache-control": "no-store",
       });
     }
+    if (isRailProviderNotFound(error)) return json({ error: "trip_not_found" }, 404);
     throw error;
   }
 }

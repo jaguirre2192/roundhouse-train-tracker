@@ -258,6 +258,13 @@ struct MapBackedJourneyView<Notices: View, Actions: View, Extra: View>: View {
                         AmtrakerAttributionLink()
                     }
                     actions()
+                    if ReportTrainAction.isOffered(for: trip, at: date) {
+                        ReportTrainAction(
+                            trip: trip, trust: model.trust,
+                            lastSuccessfulCheck: model.card.lastSuccessfulCheck,
+                            refreshFailed: model.card.lastRefreshFailed
+                        )
+                    }
                 }
             }
             extra()

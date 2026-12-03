@@ -212,6 +212,16 @@ struct TripRouteMapView: View {
     /// The map and everything drawn on it.
     private var map: some View {
         Map(position: $cameraPosition) {
+            // On the Quiet map a wash of the page sits above the roads and below the labels, so
+            // land cover and road color step back and the route and the train lead.
+            if mapStylePreference.washesMap {
+                ForEach(MapStylePreference.worldWash, id: \.self) { band in
+                    MapPolygon(coordinates: band.coordinates)
+                        .foregroundStyle(Color.ttBackgroundCanvas.opacity(MapStylePreference.washOpacity))
+                }
+                .mapOverlayLevel(level: .aboveRoads)
+            }
+
             if let userLocation, isCurrentLocation(userLocation) {
                 MapCircle(
                     center: userLocation.coordinate,

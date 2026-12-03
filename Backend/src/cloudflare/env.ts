@@ -3,6 +3,9 @@ import type { TrainTrackerWatcher } from "./watcher-object.js";
 export interface WorkerEnv {
   WATCHER: DurableObjectNamespace<TrainTrackerWatcher>;
   GOOGLE_AUTH_START_RATE_LIMIT?: RateLimit;
+  /** Optional daily digest of riders' stale-train reports, sent to STALE_REPORT_TO. */
+  STALE_REPORT_MAIL?: SendEmail;
+  STALE_REPORT_TO?: string;
   MOTIS_BASE_URL?: string;
   CHEPE_TIMETABLE_JSON?: string;
   APNS_MODE?: "live" | "dry-run";

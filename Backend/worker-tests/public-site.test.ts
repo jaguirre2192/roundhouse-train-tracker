@@ -101,7 +101,8 @@ describe("public product and policy pages", () => {
     const response = await SELF.fetch("https://example.test/privacy");
     const policy = await response.text();
 
-    expect(policy).toContain("Updated November 18, 2026");
+    expect(policy).toContain("Updated December 3, 2026");
+    expect(policy).toContain("Train reports");
     expect(policy).toContain("without sending a purchase receipt or transaction identifier to the Roundhouse service");
     expect(policy).toContain("open, download or delete tickets you already received");
     expect(policy).toContain("You can change or turn off your address at any time");

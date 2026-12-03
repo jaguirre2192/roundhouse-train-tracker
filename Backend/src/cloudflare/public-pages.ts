@@ -136,7 +136,7 @@ export function productPage(): Response {
 
 export function privacyPage(): Response {
   return page("Privacy Policy — Global Train Tracker", `
-    <p class="eyebrow">Updated November 18, 2026</p>
+    <p class="eyebrow">Updated December 3, 2026</p>
     <h1>Privacy Policy</h1>
     <p>Global Train Tracker has no advertising, behavioral analytics, personal-data sales, or cross-app tracking. The data described below is used to provide requested features, protect the service, and maintain its reliability.</p>
     <h2>Tickets, Calendar, and other data on your device</h2>
@@ -145,6 +145,8 @@ export function privacyPage(): Response {
     <p>Saved journeys and trips remain on your device. If you allow location access, the app uses your location to show you on the map; it does not send your device GPS location to Global Train Tracker's service.</p>
     <h2>Meet My Train</h2>
     <p>If you create an arrival board, the service encrypts the selected train and stop, its timetable and your optional meeting note. Anyone with the private link can read that stop’s arrival updates and note in a browser. Your ticket, booking reference and device location stay private. A reported arrival or passage closes the board one hour after the time the operator reports. If no arrival is reported, it expires twelve hours after the later scheduled or estimated arrival available when you create it. Expired boards are removed during service maintenance.</p>
+    <h2>Train reports</h2>
+    <p>If you report that a train isn’t updating, the app sends the train’s public identifier, service date, service name, operator, country, first and last stations, the reason you chose, your optional note, when the app last checked the train and its last reported position time, whether that check failed, and the app version. It does not send your ticket, booking reference, name, account, installation identifier or location. Contact details and booking-like references are removed from notes before they are stored. To limit repeated reports, the service keeps a one-way daily hash derived from your network address, which cannot be used to identify you. Reports are sent to the developer in a daily email digest to diagnose rail-data sources and are deleted after 30 days.</p>
     <h2>Accounts and sign-in</h2>
     <p>If you sign in with Apple or Google, Global Train Tracker retains an account identifier, the sign-in provider's identifier, your email address and name when provided, and session records. These support sign-in and account features such as ticket forwarding. Credentials needed to maintain authorized access are stored encrypted or as one-way hashes, as appropriate. Signing in with Google does not itself authorize Gmail access; that requires separate read-only permission.</p>
     <p>If you leave an optional tip, Apple processes the payment. The app handles the purchase on your device without sending a purchase receipt or transaction identifier to the Roundhouse service.</p>

@@ -393,8 +393,7 @@ struct JourneySearchForm: View {
                     .alignmentGuide(.routeStationName) { $0[VerticalAlignment.center] + nameCapHalfHeight }
                 VStack(alignment: .leading, spacing: TrainTrackerSpacing.space2) {
                     Text(title)
-                        .font(.caption.weight(.semibold))
-                        .textCase(.uppercase)
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(Color.ttTextSecondary)
                     Text(placeName ?? JourneySearchCopy.Form.choose)
                         .font(placeName == nil ? .body : .body.weight(.semibold))

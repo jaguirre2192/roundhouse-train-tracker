@@ -33,6 +33,11 @@
       }
     }
   ],
+  // Optional: riders' stale-train reports go out as one daily digest. Set the
+  // STALE_REPORT_TO secret to a verified Email Routing destination to enable it.
+  "send_email": [
+    { "name": "STALE_REPORT_MAIL" }
+  ],
   "vars": {
     "APNS_MODE": "dry-run",
     "TICKET_FORWARDING_DOMAIN": "tickets.example.invalid",

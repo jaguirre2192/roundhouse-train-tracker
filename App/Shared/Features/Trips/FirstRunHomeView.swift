@@ -100,7 +100,15 @@ struct FirstRunHomeView<Notices: View, Footer: View>: View {
             Map(initialPosition: .region(MKCoordinateRegion(
                 center: finder.hubs[0].coordinate,
                 span: MKCoordinateSpan(latitudeDelta: 5, longitudeDelta: 5)
-            )))
+            ))) {
+                if mapStylePreference.washesMap {
+                    ForEach(MapStylePreference.worldWash, id: \.self) { band in
+                        MapPolygon(coordinates: band.coordinates)
+                            .foregroundStyle(Color.ttBackgroundCanvas.opacity(MapStylePreference.washOpacity))
+                    }
+                    .mapOverlayLevel(level: .aboveRoads)
+                }
+            }
             .mapStyle(mapStylePreference.mapStyle)
             .ignoresSafeArea()
             .accessibilityHidden(true)

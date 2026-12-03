@@ -518,12 +518,19 @@ final class TripLibrary {
         referenceDate: Date = .now,
         pushCoordinator: PushRegistrationCoordinator = PushRegistrationCoordinator()
     ) -> TripLibrary {
-        TripLibrary(
+        let library = TripLibrary(
             trips: PreviewTrips.make(referenceDate: referenceDate),
             pushCoordinator: pushCoordinator,
             archive: nil,
             automaticRefreshEnabled: false
         )
+        // Store screenshots show trains as a rider sees them after a check, not as saved times.
+        if ProcessInfo.processInfo.arguments.contains("-AppStorePreviewLive") {
+            for trip in library.trips {
+                library.refreshEvidence[trip.id] = TripRefreshEvidence(lastSuccessfulCheck: referenceDate.addingTimeInterval(-60))
+            }
+        }
+        return library
     }
 
     private func stationSearchAttempt(

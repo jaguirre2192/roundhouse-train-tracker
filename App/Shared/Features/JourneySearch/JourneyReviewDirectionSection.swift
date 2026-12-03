@@ -191,8 +191,8 @@ private struct JourneyReviewRailLegRow: View {
         label: String
     ) -> some View {
         VStack(alignment: .leading, spacing: TrainTrackerSpacing.space4) {
-            Text(label.uppercased())
-                .font(.caption2.weight(.bold))
+            Text(label)
+                .font(.caption.weight(.medium))
                 .foregroundStyle(Color.ttTextSecondary)
             Text(call?.displayTime ?? JourneySearchCopy.Detail.timeUnavailable)
                 .font(.body.weight(.bold).monospacedDigit())

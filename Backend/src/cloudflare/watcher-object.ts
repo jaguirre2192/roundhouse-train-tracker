@@ -39,6 +39,10 @@ import type { PlatformCorpusSampler } from "../services/platform-corpus-sampler.
 import type { LiveActivityRegistration } from "../domain/live-activity.js";
 import type { LiveActivityService } from "./live-activity-service.js";
 import { PublicReadRateLimiter } from "../services/journey-rate-limiter.js";
+import type { StaleReport } from "../domain/stale-report.js";
+import { staleReportDigestText } from "../domain/stale-report.js";
+import { StaleReportStore, staleReportDigestIntervalMilliseconds, type StaleReportOutcome } from "./stale-report-store.js";
+import { staleReportMessage, staleReportSender } from "./stale-report-routes.js";
 import { GmailRetirement, type GmailRetirementReport } from "./gmail-retirement.js";
 import { RailIndexStore } from "./rail-index-store.js";
 import type { TrafiklabRegionalMaintainedOverlay } from "../providers/trafiklab-regional-maintained-overlay.js";
@@ -64,6 +68,7 @@ export class TrainTrackerWatcher extends DurableObject<WorkerEnv> {
   private readonly boardCache = new Map<string, { cachedAt: number; entries: BoardEntrySnapshot[] }>();
   // The singleton object sees every public read, so one in-memory limiter is global.
   private readonly arrivalBoards: ArrivalBoardService;
+  private readonly staleReports: StaleReportStore;
   private readonly publicReadLimiter = new PublicReadRateLimiter();
   private readonly gmail: GmailInboxService | null;
   private readonly auth: AuthService | null;
@@ -77,6 +82,7 @@ export class TrainTrackerWatcher extends DurableObject<WorkerEnv> {
   constructor(ctx: DurableObjectState, env: WorkerEnv) {
     super(ctx, env);
     const services = createWatcherServices(ctx, env);
+    this.staleReports = new StaleReportStore(ctx.storage.sql);
     this.arrivalBoards = new ArrivalBoardService(ctx.storage.sql, (trip, key) => this.snapshot(trip, key));
     this.repository = services.repository;
     this.providers = services.providers;
@@ -206,6 +212,29 @@ export class TrainTrackerWatcher extends DurableObject<WorkerEnv> {
   readArrivalBoard(token: string, clientKey: string) { return this.arrivalBoards.read(token, clientKey); }
 
   pruneArrivalBoards(): void { this.arrivalBoards.prune(); }
+
+  recordStaleReport(report: StaleReport, clientKey: string): StaleReportOutcome {
+    return this.staleReports.record(report, clientKey, Date.now());
+  }
+
+  /** Once a day, when riders have reported trains, the support address gets one plain email.
+   * Without a mail binding the reports simply wait; they are pruned after 30 days either way. */
+  async sendStaleReportDigest(now = Date.now()): Promise<"sent" | "nothing" | "not_due" | "unconfigured"> {
+    this.staleReports.prune(now);
+    const last = this.staleReports.lastDigestAt();
+    if (last !== null && now - last < staleReportDigestIntervalMilliseconds) return "not_due";
+    const groups = this.staleReports.pendingGroups();
+    if (groups.length === 0) return "nothing";
+    const mail = this.env.STALE_REPORT_MAIL;
+    const to = this.env.STALE_REPORT_TO;
+    if (mail === undefined || !to) return "unconfigured";
+    const date = new Date(now);
+    const { EmailMessage } = await import("cloudflare:email");
+    await mail.send(new EmailMessage(staleReportSender, to, staleReportMessage(staleReportDigestText(groups, date), date, to)));
+    this.staleReports.markDigested(now);
+    console.info("stale_report_digest", { trains: groups.length, reports: groups.reduce((sum, group) => sum + group.reporters, 0) });
+    return "sent";
+  }
 
   recordPlatformSnapshot(snapshot: TripSnapshot, trigger: ObservationTrigger): number {
     return this.repository.recordPlatformObservations(snapshot, trigger);

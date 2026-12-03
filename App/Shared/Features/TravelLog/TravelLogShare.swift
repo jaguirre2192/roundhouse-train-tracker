@@ -2,6 +2,7 @@ import SwiftUI
 import TrainTrackerCore
 import UIKit
 import LinkPresentation
+import StoreKit
 
 /// A finished journey as a picture to send: the ink ticket with the line that was ridden drawn
 /// to its real shape, what the ride came to, and the arrival stamp. It is drawn from plain
@@ -254,6 +255,7 @@ struct ArrivalKeepsake: View {
     @State private var torn = false
     @State private var tears = 0
     @State private var shareItem: TravelLogShareItem?
+    @Environment(\.requestReview) private var requestReview
 
     private static let seenKey = "arrivalStub.tornJourneyIDs"
 
@@ -313,6 +315,39 @@ struct ArrivalKeepsake: View {
         Task {
             try? await Task.sleep(for: .seconds(1.05))
             tears += 1
+            // A good moment to ask: a reported arrival the rider has just seen. The policy
+            // decides; iOS still limits how often the sheet can appear.
+            if ArrivalRatingPrompt.shouldAsk(keptJourneys: log.totals.journeys) {
+                try? await Task.sleep(for: .seconds(2.5))
+                ArrivalRatingPrompt.recordAsked()
+                requestReview()
+            }
         }
+    }
+}
+
+/// When Roundhouse asks for an App Store rating: only after a newly reported arrival, once the
+/// rider has kept at least two journeys, at most once per app version, and never in previews,
+/// tests or screenshot runs.
+enum ArrivalRatingPrompt {
+    static let askedVersionKey = "ratingPrompt.lastAskedVersion"
+    static let minimumKeptJourneys = 2
+
+    static func shouldAsk(
+        keptJourneys: Int,
+        version: String = currentVersion,
+        defaults: UserDefaults = .standard,
+        fixturesActive: Bool = LaunchFixtures.isActive
+    ) -> Bool {
+        guard !fixturesActive, keptJourneys >= minimumKeptJourneys, !version.isEmpty else { return false }
+        return defaults.string(forKey: askedVersionKey) != version
+    }
+
+    static func recordAsked(version: String = currentVersion, defaults: UserDefaults = .standard) {
+        defaults.set(version, forKey: askedVersionKey)
+    }
+
+    static var currentVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 }
